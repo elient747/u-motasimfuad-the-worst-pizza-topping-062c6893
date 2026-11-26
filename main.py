@@ -10,12 +10,20 @@ no clock: every run writes the same single line to
 # eater will — the topping itself does the crying, which is the joke.
 import os
 
+# The entry line lives at module level so the content is separate
+# from the file-writing logic below.
+ENTRY_LINE = (
+    "Our new topping: a single unpeeled onion, still in its skin, "
+    "crying harder than you will after the first bite."
+)
+
 
 def write_entry():
-    line = (
-        "Our new topping: a single unpeeled onion, still in its skin, "
-        "crying harder than you will after the first bite."
-    )
+    line = ENTRY_LINE
+    # Guard the bounty gate (1-200 characters) before writing, so a
+    # future edit to the line fails loudly instead of silently.
+    if not 1 <= len(line) <= 200:
+        raise ValueError("entry line must be 1-200 characters")
     folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
